@@ -1,0 +1,5 @@
+- [Tafsal product constraints](tafsal-product.md) — Arabic-first Kuwait store; owner-supplied product photos and demo-only payments.
+- [Tafsal Supabase Auth boundary](tafsal-supabase-auth.md) — auth-only cutover; keep legacy Replit account rows read-only and do not backfill them.
+- [Tafsal theme contrast](tafsal-theme.md) — dark mode needs explicit overrides for literal Tailwind brand utilities; keep plum surfaces dark and pink text accents bright.
+- [OpenRouter free routing](openrouter-free-routing.md) — use the free-model router for Tafsal AI; a single free provider can throttle or stall.
+- [Tafsal Supabase catalog IDs](supabase-product-ids.md) — expose `tafsal_id` as the API product ID so Replit order and review references stay stable.

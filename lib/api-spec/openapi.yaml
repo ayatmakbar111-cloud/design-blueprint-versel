@@ -1,0 +1,666 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+  description: Tafsal bilingual made-to-measure store
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /products:
+    get:
+      operationId: listProducts
+      responses:
+        "200":
+          description: Catalog
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Product" } }
+    post:
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /products/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: getProduct
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    put:
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    delete:
+      operationId: deleteProduct
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Success" }
+  /products/{id}/reviews:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: listProductReviews
+      responses:
+        "200":
+          description: Published verified purchase reviews
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Review" } }
+    post:
+      operationId: createProductReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewInput" }
+      responses:
+        "201":
+          description: Verified purchase review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+  /products/{id}/review-options:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      operationId: listProductReviewOptions
+      responses:
+        "200":
+          description: Delivered orders eligible for a review by the signed-in customer
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ReviewOption" } }
+  /auth/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
+  /discount-signups:
+    post:
+      operationId: createDiscountSignup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscountSignupInput" }
+      responses:
+        "201":
+          description: First-order code created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscountSignup" }
+  /discount-codes/validate:
+    post:
+      operationId: validateDiscountCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscountValidationInput" }
+      responses:
+        "200":
+          description: Code validation result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DiscountValidation" }
+  /admin/discount-signups:
+    get:
+      operationId: listDiscountSignups
+      responses:
+        "200":
+          description: Subscriber list for administrators
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DiscountSignupAdmin" } }
+  /profile:
+    put:
+      operationId: saveProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileInput" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+  /favorites:
+    put:
+      operationId: saveFavorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FavoritesInput" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+  /measurements:
+    put:
+      operationId: saveMeasurements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Measurements" }
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+  /visits:
+    post:
+      operationId: bookVisit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VisitInput" }
+      responses:
+        "201":
+          description: Booked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Visit" }
+  /orders:
+    get:
+      operationId: listOrders
+      responses:
+        "200":
+          description: Your orders; all orders for admins
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Order" } }
+    post:
+      operationId: placeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderInput" }
+      responses:
+        "201":
+          description: Order received in demo mode
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+  /orders/{id}/status:
+    patch:
+      operationId: updateOrderStatus
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StatusInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+  /admin/stats:
+    get:
+      operationId: getStats
+      responses:
+        "200":
+          description: Store statistics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stats" }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadInput" }
+      responses:
+        "200":
+          description: Signed upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadResult" }
+  /stylist/recommend:
+    post:
+      operationId: recommendOutfit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StylistInput" }
+      responses:
+        "200":
+          description: A look made from available catalog products
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StylistLook" }
+  /undertone/palette:
+    post:
+      operationId: fetchUndertonePalette
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UndertonePaletteInput" }
+      responses:
+        "200":
+          description: Live color palette from The Color API
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertonePalette" }
+        "429":
+          description: Color API rate limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+        "503":
+          description: Color API is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+        "504":
+          description: Color API timed out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+  /undertone/suggestion:
+    post:
+      operationId: generateUndertoneColorAdvice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UndertoneAdviceInput" }
+      responses:
+        "200":
+          description: Color-only advice for the selected skin undertone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneAdvice" }
+        "429":
+          description: OpenRouter rate limit reached
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+        "503":
+          description: AI service is unavailable or the key is missing or invalid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+        "504":
+          description: AI service timed out
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UndertoneApiError" }
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Success:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean }
+    DiscountSignupInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    DiscountSignup:
+      type: object
+      required: [email, code, expiresAt, delivery]
+      properties:
+        email: { type: string, format: email }
+        code: { type: string, pattern: '^TAFSAL-[A-F0-9]{4}$' }
+        expiresAt: { type: string, format: date-time }
+        delivery: { type: string, enum: [sent, demo] }
+    DiscountValidationInput:
+      type: object
+      required: [email, code, subtotal]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        code: { type: string, minLength: 1, maxLength: 20 }
+        subtotal: { type: number, minimum: 0 }
+    DiscountValidation:
+      type: object
+      required: [valid, discountAmount]
+      properties:
+        valid: { type: boolean }
+        discountAmount: { type: number, minimum: 0 }
+    DiscountSignupAdmin:
+      type: object
+      required: [email, code, createdAt, expiresAt, status]
+      properties:
+        email: { type: string }
+        code: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        usedAt: { type: ["string", "null"], format: date-time }
+        status: { type: string, enum: [unused, used, expired] }
+    ProductInput:
+      type: object
+      required: [nameEn, nameAr, descriptionEn, descriptionAr, category, fabric, price, colors, images, featured]
+      properties:
+        nameEn: { type: string, minLength: 1, maxLength: 120 }
+        nameAr: { type: string, minLength: 1, maxLength: 120 }
+        descriptionEn: { type: string, minLength: 1, maxLength: 3000 }
+        descriptionAr: { type: string, minLength: 1, maxLength: 3000 }
+        category: { type: string, enum: [Jackets, Trousers, Abayas, Bags] }
+        fabric: { type: string, enum: [Linen, Crepe, Wool, Silk] }
+        fabrics: { type: array, items: { type: string, enum: [Linen, Crepe, Wool, Silk] } }
+        price: { type: number, minimum: 1, maximum: 1000 }
+        colors: { type: array, minItems: 1, items: { type: string } }
+        images: { type: array, items: { $ref: "#/components/schemas/ProductImage" } }
+        featured: { type: boolean }
+    Product:
+      allOf:
+        - { $ref: "#/components/schemas/ProductInput" }
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: integer }
+            createdAt: { type: string }
+    ProductImage:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }
+        color: { type: string }
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 10, maxLength: 72 }
+        name: { type: string, maxLength: 100 }
+    ProfileInput:
+      type: object
+      required: [name, phone]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        phone: { type: string, pattern: '^(?:\+965)?[569][0-9]{7}$' }
+    FavoritesInput:
+      type: object
+      required: [favorites]
+      properties:
+        favorites: { type: array, maxItems: 200, items: { type: integer } }
+    Measurements:
+      type: object
+      required: [height, chest, waist, hips, shoulder, sleeve, inseam]
+      properties:
+        height: { type: number, minimum: 120, maximum: 220 }
+        chest: { type: number, minimum: 50, maximum: 180 }
+        waist: { type: number, minimum: 40, maximum: 180 }
+        hips: { type: number, minimum: 50, maximum: 200 }
+        shoulder: { type: number, minimum: 25, maximum: 65 }
+        sleeve: { type: number, minimum: 30, maximum: 90 }
+        inseam: { type: number, minimum: 40, maximum: 110 }
+    VisitInput:
+      type: object
+      required: [date, slot, area, phone]
+      properties:
+        date: { type: string, format: date }
+        slot: { type: string, enum: ["10:00–12:00", "14:00–16:00", "18:00–20:00"] }
+        area: { type: string, minLength: 2, maxLength: 100 }
+        phone: { type: string, pattern: '^(?:\+965)?[569][0-9]{7}$' }
+    Visit:
+      allOf:
+        - { $ref: "#/components/schemas/VisitInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    User:
+      type: object
+      required: [id, email, name, phone, role, favorites]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        role: { type: string, enum: [customer, admin] }
+        favorites: { type: array, items: { type: integer } }
+        measurements:
+          anyOf:
+            - { $ref: "#/components/schemas/Measurements" }
+            - { type: "null" }
+    Session:
+      type: object
+      required: [user]
+      properties:
+        user:
+          anyOf:
+            - { $ref: "#/components/schemas/User" }
+            - { type: "null" }
+    Design:
+      type: object
+      required: [piece, fabric, color, fit, monogram]
+      properties:
+        piece: { type: string, enum: [Blazer, Trousers, Abaya] }
+        fabric: { type: string, enum: [Linen, Crepe, Wool, Silk] }
+        color: { type: string, enum: [Plum, Midnight, Sand, Olive, Blush, Ivory, Onyx, Cocoa] }
+        fit: { type: string, enum: [Slim, Regular, Relaxed] }
+        monogram: { type: string, maxLength: 3, pattern: '^[a-zA-Z\u0600-\u06FF]{0,3}$' }
+    BagDesign:
+      type: object
+      required: [style, material, color, hardware, strap, monogram]
+      properties:
+        style: { type: string, enum: [Tote, Crossbody, Clutch] }
+        material: { type: string, enum: [Leather, Suede, Canvas, Satin] }
+        color: { type: string, enum: [Plum, Midnight, Sand, Olive, Blush, Ivory, Onyx, Cocoa] }
+        hardware: { type: string, enum: [Gold, Silver] }
+        strap: { type: string, enum: [Short, Long, Chain] }
+        monogram: { type: string, maxLength: 3, pattern: '^[a-zA-Z\u0600-\u06FF]{0,3}$' }
+    BagItem:
+      type: object
+      required: [quantity]
+      properties:
+        productId: { type: integer }
+        design: { $ref: "#/components/schemas/Design" }
+        bagDesign: { $ref: "#/components/schemas/BagDesign" }
+        quantity: { type: integer, minimum: 1, maximum: 20 }
+        unitPrice: { type: number }
+        nameEn: { type: string }
+        nameAr: { type: string }
+    Address:
+      type: object
+      required: [name, phone, governorate, area, block, street, building]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        phone: { type: string, pattern: '^(?:\+965)?[569][0-9]{7}$' }
+        governorate: { type: string, enum: [Capital, Hawalli, Farwaniya, Ahmadi, Jahra, "Mubarak Al-Kabeer"] }
+        area: { type: string, minLength: 2, maxLength: 100 }
+        block: { type: string, minLength: 1, maxLength: 30 }
+        street: { type: string, minLength: 1, maxLength: 100 }
+        building: { type: string, minLength: 1, maxLength: 100 }
+    OrderInput:
+      type: object
+      required: [items, address, payment]
+      properties:
+        items: { type: array, minItems: 1, maxItems: 40, items: { $ref: "#/components/schemas/BagItem" } }
+        address: { $ref: "#/components/schemas/Address" }
+        payment: { type: string, enum: [KNET, Card, COD] }
+        email: { type: string, format: email, maxLength: 254 }
+        discountCode: { type: ["string", "null"], maxLength: 20 }
+        notes: { type: string, maxLength: 2000 }
+        measurements: { $ref: "#/components/schemas/Measurements" }
+        visitId: { type: integer }
+        checkoutKey: { type: string, minLength: 10, maxLength: 100 }
+    Order:
+      allOf:
+        - { $ref: "#/components/schemas/OrderInput" }
+        - type: object
+          required: [id, number, status, subtotal, deliveryFee, total, discountAmount, customerEmail, createdAt, estimatedDelivery, demo]
+          properties:
+            id: { type: integer }
+            number: { type: string }
+            status: { type: string, enum: [Received, Cutting, Stitching, "Out for delivery", Delivered] }
+            subtotal: { type: number }
+            deliveryFee: { type: number }
+            total: { type: number }
+            discountAmount: { type: number }
+            discountCode: { type: ["string", "null"] }
+            customerEmail: { type: ["string", "null"], format: email }
+            createdAt: { type: string }
+            estimatedDelivery: { type: string }
+            demo: { type: boolean }
+    StatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [Received, Cutting, Stitching, "Out for delivery", Delivered] }
+    Stats:
+      type: object
+      required: [totalOrders, revenue, bestSellingPiece]
+      properties:
+        totalOrders: { type: integer }
+        revenue: { type: number }
+        bestSellingPiece: { type: string }
+    UploadInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: number, minimum: 1, maximum: 10485760 }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+    UploadResult:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+    ReviewInput:
+      type: object
+      required: [orderId, rating]
+      properties:
+        orderId: { type: integer, minimum: 1 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        body: { type: string, maxLength: 1200 }
+    Review:
+      type: object
+      required: [id, productId, rating, body, createdAt, verified]
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        body: { type: string }
+        createdAt: { type: string }
+        verified: { type: boolean, enum: [true] }
+    ReviewOption:
+      type: object
+      required: [orderId, orderNumber, reviewed]
+      properties:
+        orderId: { type: integer }
+        orderNumber: { type: string }
+        reviewed: { type: boolean }
+    StylistInput:
+      type: object
+      required: [occasion, language]
+      properties:
+        occasion: { type: string, minLength: 2, maxLength: 100 }
+        language: { type: string, enum: [en, ar] }
+    StylistItem:
+      type: object
+      required: [productId, reason]
+      properties:
+        productId: { type: integer }
+        reason: { type: string, minLength: 1, maxLength: 300 }
+    StylistLook:
+      type: object
+      required: [title, intro, items]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        intro: { type: string, minLength: 1, maxLength: 500 }
+        items: { type: array, minItems: 1, maxItems: 3, items: { $ref: "#/components/schemas/StylistItem" } }
+    UndertonePaletteInput:
+      type: object
+      required: [undertone, language]
+      properties:
+        undertone: { type: string, enum: [warm, cool, neutral] }
+        language: { type: string, enum: [en, ar] }
+    UndertonePaletteColor:
+      type: object
+      required: [hex, name]
+      properties:
+        hex: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        name: { type: string, minLength: 1, maxLength: 120 }
+    UndertonePalette:
+      type: object
+      required: [undertone, seedHex, colors]
+      properties:
+        undertone: { type: string, enum: [warm, cool, neutral] }
+        seedHex: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        colors: { type: array, minItems: 6, maxItems: 6, items: { $ref: "#/components/schemas/UndertonePaletteColor" } }
+    UndertoneAdviceInput:
+      type: object
+      required: [undertone, palette, language]
+      properties:
+        undertone: { type: string, enum: [warm, cool, neutral] }
+        palette: { type: array, minItems: 6, maxItems: 6, items: { $ref: "#/components/schemas/UndertonePaletteColor" } }
+        language: { type: string, enum: [en, ar] }
+    UndertoneAdvice:
+      type: object
+      required: [recommendation, why, recommendedHexes, avoidColors, avoidReason]
+      properties:
+        recommendation: { type: string, minLength: 1, maxLength: 300 }
+        why: { type: string, minLength: 1, maxLength: 300 }
+        recommendedHexes: { type: array, minItems: 1, maxItems: 3, items: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" } }
+        avoidColors: { type: array, minItems: 1, maxItems: 4, items: { type: string, minLength: 1, maxLength: 80 } }
+        avoidReason: { type: string, minLength: 1, maxLength: 240 }
+    UndertoneApiError:
+      type: object
+      required: [code, error, errorAr]
+      properties:
+        code: { type: string }
+        error: { type: string }
+        errorAr: { type: string }

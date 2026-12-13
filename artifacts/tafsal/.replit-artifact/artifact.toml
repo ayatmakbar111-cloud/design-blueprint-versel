@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Tafsal | تفصال"
+description = "A bilingual Arabic and English Kuwait made-to-measure fashion store with live outfit customization, customer accounts, checkout, and product and order administration."
+version = "1.0.0"
+id = "artifacts/tafsal"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21212
+
+[services.development]
+run = "pnpm --filter @workspace/tafsal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tafsal", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/tafsal/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21212"
+BASE_PATH = "/"
